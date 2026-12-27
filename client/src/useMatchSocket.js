@@ -10,7 +10,7 @@ export default function useMatchSocket(matchId) {
   const reloadChat = useRef(() => {});
 
   useEffect(() => {
-    let ws, retry, watchdog, stopped = false, attempt = 0, lastSeq = null;
+    let ws, retry, watchdog, stopped = false, attempt = 0, lastSeq = null, lastAt = Date.now(), polling = false;
 
     const addChat = (list) => setChat((old) => {
       const byId = new Map([...old, ...list].map((m) => [m.id, m]));
@@ -63,6 +63,7 @@ export default function useMatchSocket(matchId) {
           if (m.seq <= lastSeq) return; // duplicate
           if (m.seq !== lastSeq + 1) return again(); // gap: replay from lastSeq
           lastSeq = m.seq;
+          lastAt = Date.now();
           attempt = 0;
           watch();
           setStatus('Live');
@@ -74,6 +75,22 @@ export default function useMatchSocket(matchId) {
       ws.onclose = again;
     }
 
+    // Backup: if the live connection is quiet, fetch the missed balls over normal HTTP
+    const poll = setInterval(async () => {
+      if (polling || lastSeq === null || Date.now() - lastAt < 5000) return;
+      polling = true;
+      try {
+        const data = await api(`/matches/${matchId}/balls?since=${lastSeq}`);
+        const fresh = data.balls.filter((b) => b.seq > lastSeq);
+        if (fresh.length && !stopped) {
+          lastSeq = fresh.at(-1).seq;
+          setBalls((old) => [...old, ...fresh].slice(-60));
+          setStatus('Live');
+        }
+      } catch { /* the socket keeps retrying */ }
+      polling = false;
+    }, 2500);
+
     const offline = () => { drop(); setStatus('Offline'); };
     const online = () => { attempt = 0; connect(); };
     window.addEventListener('offline', offline);
@@ -84,6 +101,7 @@ export default function useMatchSocket(matchId) {
     connect();
     return () => {
       stopped = true;
+      clearInterval(poll);
       drop();
       window.removeEventListener('offline', offline);
       window.removeEventListener('online', online);

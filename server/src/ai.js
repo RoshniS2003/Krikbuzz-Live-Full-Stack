@@ -46,7 +46,7 @@ async function apply(ball, line) {
 export function commentate(ball) {
   if (!ai) return;
   const line = cache.get(keyOf(ball));
-  if (line) apply(ball, line).catch(() => { });
+  if (line) apply(ball, line).catch(() => {});
   else if (waiting.length < 60) waiting.push(ball);
 }
 
