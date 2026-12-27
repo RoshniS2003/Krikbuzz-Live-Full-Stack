@@ -1,77 +1,288 @@
+
 # Krikbuzz Live
 
-Live cricket match centre with AI: simulated T20 match (`demo`), live ball feed over WebSocket,
-predictions, leaderboard, fan chat and Ask the Match.
+A full-stack cricket match centre featuring a simulated T20 match, live ball-by-ball updates, match predictions, leaderboard, fan chat, and AI-powered Ask the Match.
 
-## Run in VS Code
-1. Install **Node.js 22 or newer** (https://nodejs.org).
-2. Unzip, then in VS Code: **File > Open Folder > krikbuzz-live**.
-3. Open the terminal (**Terminal > New Terminal**) and run:
+## Project Links
 
+- **GitHub Repository:** https://github.com/RoshniS2003/Krikbuzz-Live-Full-Stack
+- **Live Demo:** https://krikbuzz-live-deploy-sigma.vercel.app
+- **Backend API:** https://krikbuzz-live-api-gb7b.onrender.com
+- **Backend Health Check:** https://krikbuzz-live-api-gb7b.onrender.com/api/health
+
+> **Note:** This project currently uses a simulated/demo T20 match. It does not provide official live cricket scores.
+
+## Features
+
+- Simulated T20 cricket match.
+- Live ball-by-ball updates using WebSockets.
+- Match predictions.
+- Leaderboard.
+- Fan chat.
+- Ask the Match feature.
+- Gemini-powered AI question classification and commentary when configured.
+- AI timeout and fallback handling.
+- Match state recovery after backend restart.
+- WebSocket replay for reconnecting clients.
+- Duplicate and sequence-gap handling.
+
+## Tech Stack
+
+### Frontend
+- React.js
+- Vite
+- JavaScript
+- CSS
+
+### Backend
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT Authentication
+- WebSockets (`ws`)
+- Google Gemini API
+
+## Project Structure
+
+```text
+Krikbuzz-Live-Full-Stack/
+├── client/                 # React + Vite frontend
+├── server/
+│   └── src/
+│       ├── index.js        # Backend entry point
+│       ├── config.js       # Environment configuration
+│       ├── models.js       # MongoDB models
+│       ├── auth.js         # Authentication and authorization
+│       ├── engine.js       # Match simulation engine
+│       ├── hub.js          # WebSocket handling and replay
+│       ├── ai.js           # Gemini integration
+│       └── ask.js          # Ask the Match logic
+├── README.md
+└── architecture.md
 ```
+
+## Run Locally
+
+### Requirements
+
+- Node.js 22 or newer
+- npm
+- MongoDB database or MongoDB Atlas
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/RoshniS2003/Krikbuzz-Live-Full-Stack.git
+cd Krikbuzz-Live-Full-Stack
+```
+
+### 2. Install Backend Dependencies
+
+```bash
+cd server
+npm install
+```
+
+### 3. Configure Environment Variables
+
+Create a `.env` file inside the `server/` directory.
+
+```env
+PORT=4000
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_long_random_secret
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=your_gemini_model_name
+```
+
+Use the exact variable names and defaults defined in `server/src/config.js`.
+
+Gemini configuration is optional if you want to run without Gemini-powered features.
+
+**Important:** Never upload your `.env` file, database credentials, or API keys to GitHub.
+
+### 4. Start the Backend
+
+From the `server/` directory:
+
+```bash
+npm start
+```
+
+Wait until the backend reports that the API is running.
+
+### 5. Start the Frontend
+
+Open a second VS Code terminal:
+
+```bash
+cd client
 npm install
 npm run dev
 ```
 
-4. Open http://localhost:5173
+Open the local URL printed by Vite, usually:
 
-No `.env` is needed to start. The **first run downloads MongoDB** (large file, needs internet), so
-wait until you see `API running on http://localhost:4000`. Stop with `Ctrl + C`.
+http://localhost:5173
 
-## Optional settings
-Copy `server/.env.example` to `server/.env`.
+Make sure the frontend API and WebSocket configuration points to your local backend.
 
-| Setting | Effect |
+## Backend Health Check
+
+The deployed backend provides a health-check endpoint:
+
+https://krikbuzz-live-api-gb7b.onrender.com/api/health
+
+**Expected Response:**
+
+```json
+{
+  "status": "ok"
+}
+```
+
+This confirms that the backend health endpoint is responding successfully.
+
+## Environment Variables
+
+| Variable | Purpose |
 |---|---|
-| `MONGODB_URI` | Use MongoDB Atlas instead of the local database |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | Turn on AI (both needed; key and model name from Google AI Studio) |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Create an admin, who sees the "bowl one ball" button |
-| `JWT_SECRET` | Keeps you logged in across restarts. Required in production |
+| `PORT` | Backend server port |
+| `MONGODB_URI` | MongoDB connection string |
+| `JWT_SECRET` | JWT signing secret |
+| `GEMINI_API_KEY` | Google Gemini API key |
+| `GEMINI_MODEL` | Gemini model identifier |
+| `NODE_ENV` | Runtime environment |
 
-Without Gemini, commentary uses templates, Ask the Match uses keyword matching and chat
-moderation uses a small blocklist.
+Check `server/src/config.js` for the exact required variables and defaults.
 
-## Deploy (one Render service = one live link)
-The server serves the website, `/api` and `/ws` from the same URL. Vercel is not needed.
+## Deployment
 
-1. **MongoDB Atlas:** create a free cluster and a database user. Under Network Access allow `0.0.0.0/0`.
-   Copy the connection string and add `/krikbuzz` before the `?`.
-2. **GitHub:** push this folder to a new **public** repository. Never commit `server/.env`.
-3. **Render:** New > Web Service > your repository.
-   - Root directory: leave empty
-   - Build command: `npm install --include=dev && npm run build`
-   - Start command: `npm start`
-   - Health check path: `/api/health`
-4. Environment variables on Render:
+### Frontend — Vercel
 
-| Name | Value |
+- Root Directory: `client`
+- Build Command: `npm run build`
+- Output Directory: `dist`
+
+**Live URL:** https://krikbuzz-live-deploy-sigma.vercel.app
+
+### Backend — Render
+
+- Service: `krikbuzz-live-api`
+- Start Command: `npm run start`
+- Health Check Path: `/api/health`
+
+**Live URL:** https://krikbuzz-live-api-gb7b.onrender.com
+
+Configure the required environment variables in the Render dashboard, including:
+
+- `MONGODB_URI`
+- `JWT_SECRET`
+- `GEMINI_API_KEY`
+- `GEMINI_MODEL`
+- `NODE_ENV=production`
+
+The frontend and backend are deployed separately. The frontend must use the correct production API and WebSocket URLs.
+
+## AI Integration
+
+Krikbuzz Live integrates Google Gemini for supported AI features.
+
+- Gemini classifies supported Ask the Match questions.
+- Numerical match information comes from database queries.
+- Commentary containing numbers that are not present in the delivery is rejected.
+- Every AI request has a timeout.
+- Fallback responses are used when AI requests fail or time out.
+- Commentary generation runs asynchronously and does not block the match engine.
+
+### Gemini Configuration
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=your_gemini_model_name
+```
+
+The backend startup log has reported:
+
+```text
+Gemini AI: ON
+```
+
+This confirms that Gemini configuration was detected at startup. Actual AI responses still depend on API availability, model access, and quota.
+
+## Architecture Highlights
+
+- Pure-function match simulator.
+- Database-backed match state recovery.
+- Unique match sequence numbers.
+- Queue-based ball and prediction processing.
+- WebSocket live updates.
+- Replay support for reconnecting clients.
+- Duplicate and sequence-gap handling.
+- Database-grounded AI match answers.
+- AI timeout and fallback mechanisms.
+
+For detailed technical information, see [architecture.md](architecture.md).
+
+## Database
+
+The application uses MongoDB with the following collections:
+
+| Collection | Purpose |
 |---|---|
-| `NODE_ENV` | `production` |
-| `MONGODB_URI` | Atlas connection string |
-| `JWT_SECRET` | long random text (40+ characters) |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | from Google AI Studio |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | your admin login (8+ characters) |
-| `MONGOMS_DISABLE_POSTINSTALL` | `1` (skips the local database download) |
+| `users` | User accounts |
+| `matches` | Match information and state |
+| `balls` | Ball-by-ball match history |
+| `predictions` | User match predictions |
+| `chatmessages` | Fan chat messages |
 
-5. **Stay awake:** a free Render service sleeps after 15 minutes without traffic. Use a paid instance,
-   or set an uptime monitor (for example UptimeRobot) to call `https://YOUR-APP.onrender.com/api/health`
-   every 5-10 minutes. Keep it running until 31 January 2027.
-6. **Check in an incognito window:** `/api/health`, live balls, signup, prediction, chat, Ask.
+Important database constraints include:
 
-## Tests
-`npm test` runs 19 tests: scoring, simulator, auth and roles, predictions, leaderboard, restart,
-50 WebSocket clients, replay, chat limits, Ask the Match, and AI commentary with fallback
-(against a fake Gemini server). `npm run ai:check` makes one real Gemini call with your key.
+- Unique email for users.
+- Unique `matchId + seq` for balls.
+- Unique `userId + matchId + cycle + innings + over` for predictions.
 
-## Problems
-- **MongoDB download or start fails:** create a free Atlas cluster and set `MONGODB_URI`.
-  On Windows the local database may need the Microsoft Visual C++ Redistributable.
-- **Port already in use:** close the other terminal running the app.
+## Verification
 
-## Status and limitations
-- Not deployed. Live URL: [add]
-- Gemini features have **not been tested** with a real API key.
-- Not built: Redis scaling, AI innings summary, push notifications, PWA/offline, voice.
-- Rate limits and the commentary cache are in memory, so they suit one server only.
-- Ask the Match covers the current innings and a fixed set of question types.
-- Only the newest 250,000 balls (about 7 days) are kept, so `since` cannot reach older ones.
+After deployment, verify the following:
+
+1. Frontend loads successfully.
+2. Backend health endpoint returns `{"status":"ok"}`.
+3. Match simulation and ball updates work.
+4. WebSocket connection and replay work.
+5. Authentication works.
+6. Predictions and leaderboard work.
+7. Fan chat works.
+8. Ask the Match works.
+9. Gemini-powered responses work with valid API credentials.
+
+## Security
+
+- Never commit `.env` files.
+- Never expose Gemini API keys in frontend code.
+- Use a strong and unique JWT secret.
+- Keep database credentials private.
+- Validate user input on the backend.
+
+## Limitations
+
+- The match is simulated, not an official live cricket feed.
+- Gemini depends on external API availability and quota.
+- Redis Pub/Sub scaling is not implemented.
+- Multi-instance simulator coordination is not implemented.
+- Shared rate limiting and distributed caching are not implemented.
+
+## Future Improvements
+
+- Redis Pub/Sub for multi-instance WebSocket broadcasting.
+- Shared rate limiting.
+- Recent-ball caching.
+- Improved match analytics.
+- Additional AI-powered match insights.
+
+## Author
+
+**Roshni Sahu**
+
+- GitHub: https://github.com/RoshniS2003
